@@ -21,6 +21,11 @@ bpy.ops.wm.read_factory_settings(use_empty=True)
 esc = bpy.context.scene
 esc.render.resolution_x, esc.render.resolution_y, esc.render.resolution_percentage = 1920, 1080, 100
 esc.render.fps = FPS
+# Colores tal cual (sin la curva "AgX", que oscurecía y agrisaba las diapositivas)
+esc.view_settings.view_transform = "Standard"
+esc.view_settings.look = "None"
+_fuentes = [p for p in (r"C:\Windows\Fonts\seguisb.ttf", r"C:\Windows\Fonts\segoeui.ttf", r"C:\Windows\Fonts\arial.ttf") if Path(p).exists()]
+FUENTE = bpy.data.fonts.load(_fuentes[0]) if _fuentes else None
 ed = esc.sequence_editor_create()
 tiras = ed.strips if hasattr(ed, "strips") else ed.sequences
 
@@ -102,9 +107,11 @@ for nombre in ORDEN:
         d = int(seg * FPS * len(f) / total)
         sub = tiras.new_effect(f"sub_{nombre}_{k}", "TEXT", channel=6, frame_start=t_sub, length=max(1, d))
         sub.text = f
-        sub.font_size = 40
-        sub.wrap_width = 0.78
-        sub.location = (0.5, 0.075)
+        sub.font_size = 42
+        sub.wrap_width = 0.8
+        sub.location = (0.5, 0.035)
+        if FUENTE:
+            sub.font = FUENTE
         sub.alignment_x = "CENTER"
         sub.anchor_x = "CENTER"
         sub.anchor_y = "BOTTOM"
