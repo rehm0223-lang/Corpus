@@ -37,7 +37,9 @@ MODO_LLM = os.getenv("MODO_LLM", "auto").lower()
 
 # --- Ritmo de la animación -------------------------------------------------
 # Segundos que el backend espera entre órgano y órgano (para que el 3D se vea).
-PASO_SEG = float(os.getenv("PASO_SEG", "0.9"))
+PASO_SEG = float(os.getenv("PASO_SEG", "1.6"))
+# Velocidades que se pueden elegir desde la web (segundos por órgano)
+VELOCIDADES = {"lenta": 2.4, "normal": 1.6, "rapida": 0.8}
 
 # --- Homeostasis -----------------------------------------------------------
 CAPACIDAD_TOKENS = int(os.getenv("CAPACIDAD_TOKENS", "420"))   # "presión" 100%

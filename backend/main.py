@@ -96,6 +96,18 @@ async def escenario(pid: str):
     return {"ok": True}
 
 
+class Velocidad(BaseModel):
+    nivel: str = Field(pattern="^(lenta|normal|rapida)$")
+
+
+@app.post("/api/velocidad")
+async def velocidad(v: Velocidad):
+    """Cambia el ritmo de la animación (segundos que el dato pasa en cada órgano)."""
+    organismo.paso = config.VELOCIDADES[v.nivel]
+    bus.emitir("velocidad", paso=organismo.paso, nivel=v.nivel)
+    return {"paso": organismo.paso}
+
+
 @app.post("/api/dormir")
 async def dormir():
     en_segundo_plano(organismo.dormir())

@@ -38,6 +38,8 @@ const inicial = {
   foco: null,
   ultimoAnticuerpo: null,
   traza: null, // lo que está pasando ahora mismo (panel «Qué está pasando»)
+  paso: 1.6, // segundos que el dato pasa en cada órgano (ritmo de la animación)
+  veredictos: [], // decisiones recientes de los órganos, para mostrarlas junto al órgano
 }
 
 // ---------------------------------------------------------------- traza (recorrido explicado)
@@ -75,7 +77,7 @@ function actualizarTraza(e, s, set) {
 export const useStore = create((set, get) => ({
   ...inicial,
 
-  vista: 'reto', // reto | organismo | datos
+  vista: 'inicio', // inicio | reto | organismo
   setVista: (v) => set({ vista: v, seleccion: null }),
   seleccionar: (s) => set({ seleccion: s }),
   setCamara: (c) => set({ camara: c, foco: null }),
@@ -106,6 +108,10 @@ export const useStore = create((set, get) => ({
     if (e.t === 'sueno') {
       set({ traza: e.accion === 'inicio' ? { tipo: 'sueno', fase: 'inicio', ts: Date.now() } : { ...e, tipo: 'sueno', fase: 'fin' } })
     }
+    if (e.t === 'traza') {
+      set({ veredictos: [...get().veredictos.filter((v) => t - v.t < 8), { ...e, t }] })
+    }
+    if (e.t === 'velocidad') set({ paso: e.paso })
     const s = get()
     switch (e.t) {
       case 'estado_completo': {
@@ -115,7 +121,7 @@ export const useStore = create((set, get) => ({
         for (const o of e.organos) organos[o.id] = o
         set({
           modoLlm: e.modo_llm, modelos: e.modelos, sangre: e.sangre, metricas: e.metricas,
-          organos, recuerdos, anticuerpos: e.anticuerpos, logs: e.log.slice(-MAX_LOG), dias: e.dias,
+          organos, recuerdos, anticuerpos: e.anticuerpos, logs: e.log.slice(-MAX_LOG), dias: e.dias, paso: e.paso ?? 1.6,
         })
         break
       }
@@ -183,7 +189,7 @@ export const useStore = create((set, get) => ({
       case 'reinicio':
         set({ gotas: {}, recuerdos: {}, anticuerpos: [], logs: [], chat: [], rayos: [], ondas: [], destellos: {},
               consulta: null, sueno: null, escenario: null, narrador: null, historia: [], hechosEscenarios: {},
-              organoEstado: {}, seleccion: null, traza: null })
+              organoEstado: {}, seleccion: null, traza: null, veredictos: [] })
         break
       default:
     }
@@ -216,6 +222,6 @@ function procesarGota(e, s, set, t) {
   } else if (e.accion === 'fin') {
     gotas[e.id] = { ...g, fin: e.resultado, tFin: t, recuerdo: e.recuerdo }
     set({ gotas, pulsos })
-    setTimeout(() => useStore.getState().quitarGota(e.id), 2600)
+    setTimeout(() => useStore.getState().quitarGota(e.id), 1000 + useStore.getState().paso * 1800)
   }
 }

@@ -106,7 +106,11 @@ class Organismo:
             self.sangre.inflamacion = round(self.sangre.inflamacion * 0.85, 3)
             gota = await self.boca.recibir(texto, fuente, origen, envenenado)
             hijos = await self.estomago.digerir(gota)
-            await asyncio.gather(*(self._recorrer(h, i * 0.5) for i, h in enumerate(hijos)))
+            # Los datos se procesan de uno en uno para que se pueda seguir cada recorrido.
+            for i, h in enumerate(hijos):
+                if i:
+                    await self.pausa(0.6)
+                await self._recorrer(h, 0)
             self.actualizar_hormonas()
             resultados = [{"texto": h.texto, "resultado": h.resultado, "recuerdo": h.recuerdo_id}
                           for h in hijos]
@@ -309,6 +313,7 @@ class Organismo:
             "anticuerpos": [a.publico() for a in self.almacen.anticuerpos.values()],
             "log": list(self.bus.historial)[-60:],
             "dias": round(self.reloj_offset / 86400, 1),
+            "paso": self.paso,
         }
 
     async def latido(self) -> None:

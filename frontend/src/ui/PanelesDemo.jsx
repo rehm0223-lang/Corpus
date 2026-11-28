@@ -1,7 +1,7 @@
 // Piezas del área principal de la demo: cabecera con fases, "¿Qué está pasando?",
 // recorrido del dato, memoria y dato clave.
 import { useState } from 'react'
-import { Archive, Ban, Brain, Check, ChartColumn, Database, FlaskConical, Funnel, Heart, House, Inbox, Lightbulb,
+import { Activity, Archive, Ban, Brain, Check, ChartColumn, Database, FlaskConical, Funnel, Heart, House, Inbox, Lightbulb,
   Moon, RotateCcw, Scissors, ShieldCheck, X, Zap, ExclamationMark, Minus, FastForward } from 'lucide-react'
 import { api } from '../api'
 import { useStore } from '../store'
@@ -40,11 +40,13 @@ export function Cabecera() {
   return (
     <header className="cab-demo">
       <nav className="cab-tabs">
-        <button className={vista === 'reto' ? 'on' : ''} onClick={() => setVista('reto')}><Lightbulb size={17} /> La idea</button>
-        <button className={vista === 'organismo' ? 'on' : ''} onClick={() => setVista('organismo')}><House size={17} /> Demo en vivo</button>
+        <button onClick={() => setVista('inicio')}><House size={17} /> Inicio</button>
+        <button onClick={() => setVista('reto')}><Lightbulb size={17} /> La idea</button>
+        <button className="on"><Activity size={17} /> Demo</button>
       </nav>
       <Fases />
       <div className="cab-acciones">
+        <Velocidad />
         <span className={`cab-estado ${conectado ? '' : 'mal'}`}><i />{conectado ? `En línea · ${modo === 'claude' ? 'Claude' : 'local'}` : 'Sin conexión'}</span>
         <button className="cab-redondo" title="Dormir: consolidar la memoria" disabled={durmiendo} onClick={() => api.dormir()}><Moon size={17} /></button>
         <button className="cab-redondo" title="Avanzar 30 días" onClick={() => api.tiempo(30)}><FastForward size={17} /></button>
@@ -52,6 +54,20 @@ export function Cabecera() {
         <button className="cab-bench" onClick={() => setVer(true)}><ChartColumn size={16} /> Benchmark</button>
       </div>
     </header>
+  )
+}
+
+// Ritmo de la demo: cuánto tiempo pasa el dato en cada órgano
+function Velocidad() {
+  const paso = useStore((s) => s.paso)
+  const nivel = paso >= 2.2 ? 'lenta' : paso >= 1.2 ? 'normal' : 'rapida'
+  return (
+    <div className="velocidad" title="Velocidad del recorrido">
+      <span>Ritmo</span>
+      {[['lenta', 'Lento'], ['normal', 'Normal'], ['rapida', 'Rápido']].map(([id, t]) => (
+        <button key={id} className={nivel === id ? 'on' : ''} onClick={() => api.velocidad(id)}>{t}</button>
+      ))}
+    </div>
   )
 }
 

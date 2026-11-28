@@ -15,6 +15,8 @@ import CuerpoImagen from './ui/CuerpoImagen'
 import Sidebar from './ui/Sidebar'
 import { Cabecera, DatoClave, MemoriaCard, QuePasa, RecorridoMini } from './ui/PanelesDemo'
 import './demo2.css'
+import './inicio.css'
+import Inicio from './ui/Inicio'
 
 // Cuerpo ilustrado en capas por defecto; el cuerpo 3D anterior sigue disponible con ?3d
 const USAR_3D = new URLSearchParams(location.search).has('3d')
@@ -49,7 +51,7 @@ export default function App() {
   return (
     <div className={`app ${inflamado ? 'inflamado' : ''} ${durmiendo ? 'durmiendo' : ''} vista-${vista}`}>
       {USAR_3D && <Escena />}
-      {vista === 'organismo' ? (
+      {vista === 'inicio' ? <Inicio /> : vista === 'organismo' ? (
         <div className="demo2">
           <Sidebar />
           <div className="principal">

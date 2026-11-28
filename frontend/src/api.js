@@ -15,6 +15,7 @@ export const api = {
   mensaje: (texto, fuente = 'usuario', origen) => post('/mensaje', { texto, fuente, origen }),
   escenario: (id) => post(`/escenario/${id}`),
   dormir: () => post('/dormir'),
+  velocidad: (nivel) => post('/velocidad', { nivel }),
   tiempo: (dias) => post('/tiempo', { dias }),
   alternar: (id) => post(`/organo/${id}/alternar`),
   confirmar: (id) => post(`/recuerdo/${id}/confirmar`),

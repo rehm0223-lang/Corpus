@@ -1,4 +1,4 @@
-/* =====================================================================
+﻿/* =====================================================================
    DEMO · diseño basado en la maqueta: barra lateral azul + área clara
    ===================================================================== */
 .demo2 { position: fixed; inset: 0; display: flex; z-index: 5;
@@ -113,6 +113,38 @@
 .etiqueta2d.trabajando { color: #1d4ed8; box-shadow: 0 0 0 4px rgba(59, 130, 246, 0.35), 0 8px 24px rgba(30, 64, 175, 0.2); }
 .etiqueta2d.alerta { color: var(--rojo); background: #fff1f3; box-shadow: 0 0 0 4px rgba(225, 29, 72, 0.35); }
 .guia line { stroke: #93c5fd; stroke-width: 2; stroke-dasharray: 2 6; }
+
+/* ---------------------------------------------------------------- el dato viajando por el cuerpo */
+.ruta-activa { fill: none; stroke-width: 7; stroke-linecap: round; stroke-dasharray: 14 10; opacity: 0.75;
+  animation: fluir-rapido 0.6s linear infinite; filter: drop-shadow(0 0 6px rgba(37, 99, 235, 0.6)); }
+@keyframes fluir-rapido { to { stroke-dashoffset: -24; } }
+.gota-halo { animation: latir 1s infinite; transform-box: fill-box; transform-origin: center; }
+.gota-texto { position: absolute; z-index: 6; transform: translateY(-100%); pointer-events: none; white-space: nowrap;
+  padding: 10px 22px; border-radius: 18px; font-size: 30px; font-weight: 600; color: #fff;
+  background: linear-gradient(135deg, #2563eb, #1d4ed8); box-shadow: 0 8px 20px rgba(29, 78, 216, 0.35); }
+.gota-texto::after { content: ''; position: absolute; left: -6px; bottom: -6px; width: 14px; height: 14px; border-radius: 50%; background: inherit; }
+.gota-texto.e-toxica { background: linear-gradient(135deg, #e11d48, #be123c); box-shadow: 0 8px 20px rgba(225, 29, 72, 0.35); }
+.gota-texto.e-sospechosa { background: linear-gradient(135deg, #f59e0b, #ea580c); }
+.gota-texto.e-ruido { background: linear-gradient(135deg, #94a3b8, #64748b); }
+.veredicto2d { position: absolute; z-index: 7; max-width: 460px; pointer-events: none; padding: 14px 20px 15px; border-radius: 20px;
+  font-size: 27px; line-height: 1.35; color: var(--texto); background: #fff; border: 2px solid #bbf7d0;
+  box-shadow: 0 10px 26px rgba(15, 23, 42, 0.18); animation: aparecer-v 0.35s ease-out; }
+.veredicto2d::before { content: ''; position: absolute; left: 14px; top: -9px; width: 16px; height: 16px; background: inherit;
+  border-left: inherit; border-top: inherit; transform: rotate(45deg); }
+.veredicto2d b { display: block; font-size: 19px; text-transform: uppercase; letter-spacing: 0.08em; color: var(--ok); margin-bottom: 2px; }
+.veredicto2d.r-bloqueo { border-color: #fda4b5; background: #fff1f3; }
+.veredicto2d.r-bloqueo b { color: var(--rojo); }
+.veredicto2d.r-alerta { border-color: #fdba74; background: #fff7ed; }
+.veredicto2d.r-alerta b { color: var(--ambar); }
+.veredicto2d.r-info, .veredicto2d.r-apagado { border-color: var(--borde); }
+.veredicto2d.r-info b, .veredicto2d.r-apagado b { color: var(--suave); }
+@keyframes aparecer-v { from { opacity: 0; transform: translateY(8px) scale(0.96); } }
+
+/* selector de velocidad */
+.velocidad { display: flex; align-items: center; gap: 2px; padding: 3px; border-radius: 99px; background: #fff; box-shadow: 0 4px 14px rgba(30, 64, 175, 0.1); }
+.velocidad span { font-size: 11.5px; color: var(--suave); padding: 0 6px 0 10px; }
+.velocidad button { border: 0; background: none; padding: 6px 11px; border-radius: 99px; font-size: 12px; font-weight: 600; color: var(--suave); }
+.velocidad button.on { background: #1d4ed8; color: #fff; }
 
 /* ---------------------------------------------------------------- tarjetas */
 .card { background: rgba(255, 255, 255, 0.88); border: 1px solid rgba(255, 255, 255, 0.95); border-radius: 22px;

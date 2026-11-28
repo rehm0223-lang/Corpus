@@ -29,7 +29,7 @@ export default function BarraSuperior() {
       </div>
 
       <nav className="segmentado nav-principal">
-        {[['reto', 'La idea'], ['organismo', 'Demo en vivo']].map(([id, txt]) => (
+        {[['inicio', 'Inicio'], ['reto', 'La idea'], ['organismo', 'Demo en vivo']].map(([id, txt]) => (
           <button key={id} className={vista === id ? 'on' : ''} onClick={() => setVista(id)}>{txt}</button>
         ))}
       </nav>

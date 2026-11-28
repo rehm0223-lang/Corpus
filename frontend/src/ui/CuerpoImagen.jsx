@@ -64,9 +64,10 @@ function useCuadro() {
 const COLOR = { normal: '#0b6bcb', sana: '#0b6bcb', toxica: '#e11d48', sospechosa: '#ea580c', ruido: '#94a3b8' }
 const COLOR_FIN = { guardada: '#16a34a', desechada: '#94a3b8', destruida: '#e11d48', cuarentena: '#ea580c', reforzada: '#16a34a' }
 
-function posicionGota(g, t) {
+function posicionGota(g, t, paso) {
+  const viaje = Math.max(0.6, paso * 0.75) // segundos que tarda en ir de un órgano al siguiente
   if (g.fin) {
-    const k = Math.min(1, (t - g.tFin) / 1.1)
+    const k = Math.min(1, (t - g.tFin) / Math.max(1.1, paso * 1.1))
     const base = PUNTOS[g.organo] ?? PUNTOS.cerebro
     if (g.fin === 'guardada') return { p: puntoCurva(base, [425, 30], suave(k)), r: 7 * (1 - k * 0.7), o: 1 - k * 0.6 }
     if (g.fin === 'desechada') return { p: puntoCurva(base, PUNTOS.desecho, suave(k)), r: 6, o: 1 - k }
@@ -75,12 +76,12 @@ function posicionGota(g, t) {
     return { p: base, r: 7 + Math.sin(k * Math.PI) * 8, o: 1 - k }
   }
   if (g.desde && g.desde !== g.organo && PUNTOS[g.desde]) {
-    const k = Math.min(1, (t - g.t0) / 0.75)
-    return { p: puntoCurva(PUNTOS[g.desde], PUNTOS[g.organo], suave(k)), r: 7, o: 1 }
+    const k = Math.min(1, (t - g.t0) / viaje)
+    return { p: puntoCurva(PUNTOS[g.desde], PUNTOS[g.organo], suave(k)), r: 9, o: 1, viajando: k < 1, k }
   }
   const base = PUNTOS[g.organo] ?? PUNTOS.boca
   const d = g.total > 1 ? (g.offset - (g.total - 1) / 2) * 16 : 0
-  return { p: [base[0] + d, base[1]], r: 7 + Math.sin(t * 8) * 1.2, o: 1 }
+  return { p: [base[0] + d, base[1]], r: 9 + Math.sin(t * 6) * 1.5, o: 1 }
 }
 
 export default function CuerpoImagen() {
@@ -95,6 +96,8 @@ export default function CuerpoImagen() {
   const sangre = useStore((s) => s.sangre)
   const ondas = useStore((s) => s.ondas)
   const seleccionar = useStore((s) => s.seleccionar)
+  const paso = useStore((s) => s.paso)
+  const veredictos = useStore((s) => s.veredictos)
   const t = ahora()
 
   useLayoutEffect(() => {
@@ -113,7 +116,7 @@ export default function CuerpoImagen() {
     const activo = organos[id]?.activo !== false
     const e = organoEstado[id]
     const alerta = e && e.estado === 'alerta' && t - e.t < 5
-    const trabajando = t - (pulsos[id] ?? -10) < 1.0
+    const trabajando = t - (pulsos[id] ?? -10) < Math.max(1, paso * 1.1)
     return { activo, alerta, trabajando }
   }
 
@@ -184,19 +187,51 @@ export default function CuerpoImagen() {
           )}
           {/* gotas: los datos viajando */}
           {Object.values(gotas).map((g) => {
-            const { p, r, o, explota } = posicionGota(g, t)
+            const { p, r, o, explota, viajando, k } = posicionGota(g, t, paso)
             const color = g.fin ? COLOR_FIN[g.fin] : COLOR[g.estado] ?? COLOR.normal
+            const enEspera = !g.fin && !g.desde && g.organo === 'estomago' && g.total > 1
             return (
-              <g key={g.id} opacity={o}>
-                <circle cx={p[0]} cy={p[1]} r={r + 6} fill={color} opacity={0.18} />
-                <circle cx={p[0]} cy={p[1]} r={r} fill={color} stroke="#fff" strokeWidth={2} />
-                {explota > 0 && [0, 1, 2, 3, 4, 5, 6, 7].map((k) => (
-                  <circle key={k} cx={p[0] + Math.cos(k * 0.785) * explota * 46} cy={p[1] + Math.sin(k * 0.785) * explota * 46} r={3.5} fill="#e11d48" />
+              <g key={g.id} opacity={enEspera ? 0.55 : o}>
+                {/* tramo que está recorriendo, iluminado */}
+                {viajando && (
+                  <path d={curva(PUNTOS[g.desde], PUNTOS[g.organo])} className="ruta-activa" style={{ stroke: color }} />
+                )}
+                {/* estela */}
+                {viajando && [0.08, 0.16, 0.24].map((dk, i) => {
+                  const q = puntoCurva(PUNTOS[g.desde], PUNTOS[g.organo], suave(Math.max(0, k - dk)))
+                  return <circle key={i} cx={q[0]} cy={q[1]} r={r * (0.8 - i * 0.2)} fill={color} opacity={0.35 - i * 0.1} />
+                })}
+                <circle cx={p[0]} cy={p[1]} r={r + 10} fill={color} opacity={0.16} className="gota-halo" />
+                <circle cx={p[0]} cy={p[1]} r={enEspera ? 6 : r} fill={color} stroke="#fff" strokeWidth={3} />
+                {explota > 0 && [0, 1, 2, 3, 4, 5, 6, 7].map((n) => (
+                  <circle key={n} cx={p[0] + Math.cos(n * 0.785) * explota * 56} cy={p[1] + Math.sin(n * 0.785) * explota * 56} r={4.5} fill="#e11d48" />
                 ))}
               </g>
             )
           })}
         </svg>
+
+        {/* el texto del dato viaja junto a la gota */}
+        {Object.values(gotas).filter((g) => !g.fin && (g.desde || !g.total || g.total < 2)).map((g) => {
+          const { p } = posicionGota(g, t, paso)
+          return (
+            <div key={g.id} className={`gota-texto e-${g.estado}`} style={{ left: p[0] + 18, top: p[1] - 18 }}>
+              {g.texto.length > 34 ? g.texto.slice(0, 32) + '…' : g.texto}
+            </div>
+          )
+        })}
+
+        {/* la decisión de cada órgano aparece junto a él */}
+        {veredictos.filter((v) => t - v.t < Math.max(2.2, paso * 1.6) && PUNTOS[v.organo]).slice(-2).map((v) => {
+          const [x, y] = PUNTOS[v.organo]
+          const edad = (t - v.t) / Math.max(2.2, paso * 1.6)
+          return (
+            <div key={`${v.gota}-${v.organo}`} className={`veredicto2d r-${v.resultado}`}
+                 style={{ left: x - 14, top: y + 26, opacity: edad > 0.8 ? (1 - edad) * 5 : 1 }}>
+              <b>{NOMBRE[v.organo]}</b>{v.texto}
+            </div>
+          )
+        })}
 
         {/* etiquetas de los órganos */}
         {Object.entries(ETIQUETAS).map(([id, e]) => {
