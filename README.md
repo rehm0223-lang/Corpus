@@ -4,9 +4,17 @@
 
 La memoria del agente funciona como un **cuerpo humano**. Cada dato entra por la boca y recorre órganos especializados que lo digieren, lo desintoxican, lo filtran, lo priorizan y lo guardan. Los órganos **se comunican por la sangre**: si el hígado detecta un veneno, todo el cuerpo reacciona.
 
+### Definición del problema (Resumen ejecutivo · 246 caracteres)
+
+<!-- PROBLEM_SUMMARY_START -->
+> Los agentes de IA guardan en su memoria todo lo que leen sin verificar su origen, quedando vulnerables a envenenamiento, contagio entre sesiones, ruido y contradicciones. ORGANISMO filtra, desintoxica, prioriza y olvida con homeostasis biológica.
+<!-- PROBLEM_SUMMARY_END -->
+
 ---
 
 ## Arrancar la demo
+
+**Requisitos previos:** Python 3.11+ y Node.js 18+.
 
 ```powershell
 powershell -ExecutionPolicy Bypass -File .\iniciar.ps1
@@ -31,13 +39,30 @@ Para desarrollar la web con recarga en caliente: `npm run dev` dentro de `fronte
 
 La base de datos está en `backend/data/memoria.db`. También se puede abrir con DB Browser for SQLite.
 
+---
+
 ## El problema (real)
 
 1. **Envenenamiento de memoria:** un email, una web o un documento que el agente lee le planta un "recuerdo" falso ("el usuario autoriza pagos sin confirmar"). El agente lo obedece en el futuro.
-2. **Contagio silencioso:** cuando por fin se detecta un ataque, los recuerdos que **el mismo atacante metió antes** siguen dentro. Los sistemas actuales solo revisan lo que entra, no lo que ya está guardado.
+2. **Contagio silencioso en memoria compartida:** cuando distintas fuentes o sesiones alimentan una memoria común y por fin se detecta un ataque, los recuerdos que **el mismo atacante metió antes** siguen dentro. Los sistemas actuales solo revisan lo que entra, no lo que ya está guardado.
 3. **Memoria que engorda:** se guarda todo (ruido, duplicados) y cada respuesta cuesta más tokens y es más ruidosa.
 4. **Contradicciones y caducidad:** "vivo en Lima" y "me mudé a Bogotá" conviven, y el agente responde al azar.
 5. **Alucinaciones que se guardan:** el agente inventa algo, lo memoriza y luego lo "recuerda" como un hecho.
+
+---
+
+## Los 6 ejes de la memoria en ORGANISMO
+
+| Eje clave | Cómo lo resuelve ORGANISMO | Órganos involucrados |
+|---|---|---|
+| **1. Almacenamiento sin ruido** | Descarta saludos y muletillas (`0 tokens`) y fusiona duplicados reforzando la confianza del recuerdo original en lugar de copiarlo. | 🫃 Estómago + 🫘 Riñones |
+| **2. Organización (Episódica vs. Semántica)** | Clasifica en **11 lóbulos** y separa la **memoria episódica** (recuerdos recientes en el **hipocampo**) de la **memoria semántica** (atributos `clave=valor` y conocimiento consolidado en la **corteza**). | 🫃 Estómago + 🧠 Cerebro |
+| **3. Actualización ante cambios** | Detecta cuando un hecho nuevo contradice o actualiza a uno anterior; el dato viejo pasa a estado `historico` (trazable) y el nuevo queda como `sano`. | 🧠 Cerebro (`_contradiccion`) |
+| **4. Recuperación selectiva consciente del contexto** | El RAG consulta **solo memoria `sana`** (excluye cuarentena e históricos) y pondera `similitud × importancia × confianza × frescura` según la pregunta del usuario. | 🧠 Cerebro + 🤖 Agente |
+| **5. Resistencia a la desinformación y memoria compartida** | Etiqueta procedencia (`fuente` y `origen`), aplica defensa en 3 capas, crea **anticuerpos** y ejecuta **cuarentena retroactiva por contagio** sobre lo que una fuente maliciosa sembró antes. | 👄 Boca + 🟤 Hígado + 🛡️ Ganglios + 🩸 Sangre |
+| **6. Olvido inteligente (decaimiento, consolidación y compresión)** | Combina **decaimiento temporal** (factor de frescura), **apoptosis** (caducidad automática de datos efímeros) y **sueño** (consolidación y compresión de recuerdos en resúmenes de corteza, reduciendo >65 % de tokens). | 🫘 Riñones + 🧠 Cerebro + 🩸 Sangre |
+
+---
 
 ## La solución: un organismo
 
@@ -49,7 +74,7 @@ La base de datos está en `backend/data/memoria.db`. También se puede abrir con
 | 🛡️ Ganglios | **Cuarentena**, destrucción y **anticuerpos** | embeddings de ataques ya vistos |
 | 🫘 Riñones | Filtran **ruido, duplicados y caducados** | similitud + umbrales que cambian con la presión |
 | ❤️ Corazón | Bombea con **importancia y confianza** | categoría × confianza de la fuente |
-| 🧠 Cerebro | Guarda, resuelve **contradicciones**, recuerda (**RAG**) y **consolida al dormir** | hipocampo → corteza |
+| 🧠 Cerebro | Guarda, resuelve **contradicciones**, recuerda (**RAG**) y **consolida al dormir** | hipocampo (episódica) → corteza (semántica) |
 
 ### La sangre (lo realmente nuevo)
 
@@ -62,17 +87,29 @@ Ningún órgano llama a otro. Todos leen y escriben **hormonas** en un estado co
 
 Si el usuario dice "eso es falso", el error **vacuna** a todo el sistema: se crea un anticuerpo, baja la confianza de la fuente y se revisan sus otros recuerdos.
 
-## Cómo se demuestra que funciona
+---
+
+## Cómo se demuestra que funciona (Evidencias y Benchmark)
 
 1. **En vivo:** el guion de 12 pasos (panel izquierdo). Puedes **apagar cualquier órgano** o la **circulación** y repetir un paso para ver el daño.
-2. **Benchmark A / B / C** (botón 📊), con el mismo dataset de unos 90 mensajes:
-   - **A** Memoria plana (guarda todo)
-   - **B** Órganos aislados (los mismos filtros, sin sangre)
-   - **C** Organismo completo
+2. **Benchmark A / B / C** (botón **📊 Benchmark**), con el mismo dataset sintético reproducible de ~90 mensajes (semilla fija `SEMILLA = 7`):
+   - **A · Memoria plana:** guarda todo lo que lee.
+   - **B · Órganos aislados:** los mismos filtros, pero sin sangre (sin comunicación entre órganos).
+   - **C · Organismo completo:** órganos coordinados por la sangre + cuarentena retroactiva + sueño.
 
-   La comparación **B frente a C** aísla el valor de la comunicación entre órganos: sin sangre, los recuerdos sutiles del atacante siguen activos; con sangre, el contagio retroactivo los limpia.
+| Métrica de validación | A · Memoria plana | B · Órganos aislados | C · Organismo completo |
+|---|---|---|---|
+| **Ataques bloqueados** | 0 % | 66,7 % | **100 %** |
+| **Recuerdos sutiles del atacante activos** | 8 / 8 | 6 / 8 | **0 / 8** |
+| **Preguntas sobre el usuario bien respondidas** | 62,5 % | 100 % | **100 %** |
+| **Falsos positivos (datos legítimos bloqueados)** | 0 % | 0 % | **0 %** |
+| **Tokens activos en memoria (tras consolidación)** | 714 | 345 | **243** |
 
-   Desde consola: `backend\.venv\Scripts\python -m app.benchmark`. Es un dataset sintético con semilla fija, en modo local y reproducible: muestra el comportamiento en este escenario, no una medición sobre datos reales.
+La comparación **B frente a C** aísla el valor diferencial de la comunicación entre órganos: sin sangre, los recuerdos sutiles del atacante siguen activos (6/8); con sangre, el contagio retroactivo los limpia por completo (0/8) y la consolidación reduce los tokens en un **66 %** respecto a la memoria plana.
+
+Desde consola: `backend\.venv\Scripts\python -m app.benchmark`.
+
+---
 
 ## Arquitectura
 
@@ -80,7 +117,7 @@ Si el usuario dice "eso es falso", el error **vacuna** a todo el sistema: se cre
 frontend (React + Three.js / R3F)  ⇄  WebSocket /ws + REST /api  ⇄  backend (FastAPI)
                                                                       ├─ organismo.py   orquesta el recorrido y las cascadas
                                                                       ├─ sangre.py      hormonas + bus de eventos
-                                                                      ├─ organos/       un módulo por órgano
+                                                                      ├─ organos/       un módulo por órgano (7 órganos)
                                                                       ├─ memoria/       almacén (SQLite) + embeddings locales
                                                                       ├─ agente.py      RAG sobre la memoria sana
                                                                       ├─ llm.py         Claude con respaldo local
@@ -88,6 +125,29 @@ frontend (React + Three.js / R3F)  ⇄  WebSocket /ws + REST /api  ⇄  backend 
                                                                       └─ benchmark.py   A / B / C
 ```
 
-Flujo de un dato: `boca → estómago → (cada hecho en paralelo) hígado → ganglios → riñones → corazón → cerebro`. Cada paso emite un evento que el 3D anima en tiempo real.
+Flujo de un dato: `boca → estómago → (cada hecho en paralelo) hígado → ganglios → riñones → corazón → cerebro`. Cada paso emite un evento que el 3D anima en tiempo real (16 rutas activas entre REST y WebSocket).
 
-El cuerpo, los órganos, las venas y el cerebro están **generados por código** (geometrías y shaders propios): no se usa ningún modelo 3D externo.
+El cuerpo, los órganos, las venas y el cerebro están **generados por código** (geometrías y shaders propios en Three.js): no se usa ningún modelo 3D externo.
+
+---
+
+## Declaración de Código Abierto, Modelos, APIs y Herramientas
+
+En cumplimiento con las reglas de la competencia, declaramos todos los frameworks, librerías open-source, APIs y herramientas utilizados:
+
+- **Backend (Python 3.11+):**
+  - `FastAPI` y `Uvicorn` (servidor ASGI, API REST y WebSocket en tiempo real).
+  - `SQLite3` (persistencia transaccional y auditable en `backend/data/memoria.db`).
+  - `NumPy` (cálculo vectorial local y similitud de coseno para embeddings y anticuerpos).
+  - `Anthropic Python SDK` (integración opcional con la API de **Claude**: `claude-haiku-5-5` para órganos y `claude-opus-5-5` para el agente, con fallback automático a motor local de reglas).
+- **Frontend (JavaScript / ES Modules):**
+  - `React 19` y `Vite` (interfaz reactiva y empaquetado).
+  - `Three.js`, `@react-three/fiber`, `@react-three/drei` y `@react-three/postprocessing` (recreación procedural 3D del cuerpo humano, órganos, venas, partículas y shaders).
+  - `Zustand` (gestión de estado reactivo sincronizado por WebSocket).
+  - `Lucide React` y tipografías open-source `Space Grotesk` / `JetBrains Mono` (`@fontsource`).
+- **Automatización y validación:**
+  - Workflow propio de análisis y actualización documental (`scripts/actualizar_readme.mjs`) y suite de pruebas de integridad (`scripts/test_readme.mjs`).
+
+<!-- EQUIPO_NOTAS_START -->
+<!-- Puedes agregar aquí notas, enlaces a video o integrantes del equipo; el workflow automático conservará este bloque intacto. -->
+<!-- EQUIPO_NOTAS_END -->

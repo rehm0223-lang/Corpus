@@ -1,0 +1,15 @@
+#!/bin/sh
+# Git pre-push hook: verifica que README.md supere todos los tests antes de subir cambios a GitHub.
+set -e
+
+NODE_BIN="node"
+if ! command -v node >/dev/null 2>&1; then
+  if [ -x "/c/Program Files/nodejs/node.exe" ]; then
+    NODE_BIN="/c/Program Files/nodejs/node.exe"
+  else
+    exit 0
+  fi
+fi
+
+echo "[pre-push] Verificando tests de integridad de README.md..."
+"$NODE_BIN" scripts/test_readme.mjs
