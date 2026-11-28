@@ -1,0 +1,5 @@
+2026/11/28-14:32:35.403 bf80 Creating DB C:\Users\Usuario\PROYECTOS\PROYECTO-HACKA\video\tmp\perfil_edge\Default\EdgeCoupons/coupons_data.db since it was missing.
+2026/11/28-14:32:35.442 bf80 Reusing MANIFEST C:\Users\Usuario\PROYECTOS\PROYECTO-HACKA\video\tmp\perfil_edge\Default\EdgeCoupons/coupons_data.db/MANIFEST-000001
+2026/11/28-14:32:38.069 d07c Level-0 table #5: started
+2026/11/28-14:32:38.078 d07c Level-0 table #5: 683284 bytes OK
+2026/11/28-14:32:38.083 d07c Delete type=0 #3
