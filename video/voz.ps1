@@ -1,5 +1,6 @@
-# Genera la narración en WAV (una pista por escena) con la voz de Windows en español.
-# Uso: powershell -ExecutionPolicy Bypass -File video\voz.ps1
+﻿# Genera la narración en WAV (una pista por escena) con la voz de Windows en español.
+# Uso: powershell -ExecutionPolicy Bypass -File video\voz.ps1 [-NombreVoz Pablo|Laura]
+param([string]$NombreVoz = 'Pablo')
 $ErrorActionPreference = 'Stop'
 $dir = Split-Path -Parent $MyInvocation.MyCommand.Path
 $salida = Join-Path $dir 'audio'
@@ -15,7 +16,7 @@ try {
     $asTask = ([System.WindowsRuntimeSystemExtensions].GetMethods() | Where-Object { $_.Name -eq 'AsTask' -and $_.GetParameters().Count -eq 1 -and $_.GetParameters()[0].ParameterType.Name -eq 'IAsyncOperation`1' })[0]
     function Esperar($op, [Type]$tipo) { $t = $asTask.MakeGenericMethod($tipo).Invoke($null, @($op)); $t.Wait(-1) | Out-Null; $t.Result }
     $sint = New-Object Windows.Media.SpeechSynthesis.SpeechSynthesizer
-    $voz = [Windows.Media.SpeechSynthesis.SpeechSynthesizer]::AllVoices | Where-Object { $_.Language -eq 'es-ES' -and $_.DisplayName -match 'Laura' } | Select-Object -First 1
+    $voz = [Windows.Media.SpeechSynthesis.SpeechSynthesizer]::AllVoices | Where-Object { $_.Language -eq 'es-ES' -and $_.DisplayName -match $NombreVoz } | Select-Object -First 1
     if (-not $voz) { $voz = [Windows.Media.SpeechSynthesis.SpeechSynthesizer]::AllVoices | Where-Object { $_.Language -like 'es-*' } | Select-Object -First 1 }
     if ($voz) { $sint.Voice = $voz; $sint.Options.SpeakingRate = 1.0; $usarWinRT = $true; Write-Host "Voz: $($voz.DisplayName)" }
 } catch { Write-Host "WinRT no disponible: $_" }
@@ -45,3 +46,4 @@ foreach ($e in $guion) {
     }
     Write-Host "  $($e.escena).wav"
 }
+
