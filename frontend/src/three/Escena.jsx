@@ -1,6 +1,6 @@
 ﻿// Escena 3D: cámara, luces, plataforma holográfica y postprocesado.
 import { Suspense, useEffect, useMemo, useRef } from 'react'
-import { Canvas, useFrame } from '@react-three/fiber'
+import { Canvas, useFrame, useThree } from '@react-three/fiber'
 import { CameraControls, ContactShadows, Environment, Lightformer } from '@react-three/drei'
 import { Bloom, EffectComposer, Vignette } from '@react-three/postprocessing'
 import * as THREE from 'three'
@@ -13,9 +13,9 @@ import Neuronas from './Neuronas'
 import { ORGANOS } from './anatomia'
 
 const PRESETS = {
-  cuerpo: { pos: [0, 2.62, 5.1], obj: [0, 2.5, 0] },
+  cuerpo: { pos: [0, 2.72, 6.2], obj: [0, 2.55, 0] },
   completo: { pos: [0, 2.1, 8.2], obj: [0, 1.85, 0] },
-  cerebro: { pos: [0.35, 3.62, 1.85], obj: [0, 3.3, 0] },
+  cerebro: { pos: [0.45, 3.5, 3.0], obj: [0, 3.15, 0] },
 }
 
 function Director() {
@@ -34,7 +34,7 @@ function Director() {
       if (organo === 'cerebro') destino = PRESETS.cerebro
       else {
         const p = ORGANOS[organo].pos
-        destino = { pos: [p[0] * 0.4, p[1] + 0.18, 3.5], obj: [p[0] * 0.4, p[1] + 0.05, 0] }
+        destino = { pos: [p[0] * 0.4, 2.75, 4.6], obj: [p[0] * 0.4, 2.6, 0] }
       }
     }
     c.setLookAt(...destino.pos, ...destino.obj, true)
@@ -88,6 +88,22 @@ function HazProyector() {
   )
 }
 
+// Desplaza el encuadre para que el cuerpo quede centrado en el hueco libre
+// (entre las columnas laterales y encima del diagrama de flujo).
+function Encuadre() {
+  const { camera, size } = useThree()
+  const vista = useStore((s) => s.vista)
+  useEffect(() => {
+    if (vista === 'organismo') {
+      const dx = (420 - 300) / 2 // columna derecha más ancha que la izquierda
+      const dy = 110 // alto del diagrama de flujo
+      camera.setViewOffset(size.width, size.height, dx, dy, size.width, size.height)
+    } else camera.clearViewOffset()
+    camera.updateProjectionMatrix()
+  }, [vista, size, camera])
+  return null
+}
+
 function Organismo() {
   const grupo = useRef()
   useFrame(({ clock }) => {
@@ -128,6 +144,7 @@ export default function Escena() {
         <Plataforma />
         <ContactShadows position={[0, 0.01, 0]} opacity={0.35} scale={3} blur={2.4} far={2} />
         <Director />
+        <Encuadre />
         <EffectComposer multisampling={4}>
           <Bloom intensity={0.35} luminanceThreshold={0.92} luminanceSmoothing={0.2} mipmapBlur />
           <Vignette eskil={false} offset={0.3} darkness={0.25} />

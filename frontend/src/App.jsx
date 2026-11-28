@@ -1,17 +1,23 @@
-import { useEffect, useState } from 'react'
+﻿import { useEffect, useState } from 'react'
 import { conectar } from './api'
 import Escena from './three/Escena'
 import BarraSuperior from './ui/BarraSuperior'
 import Guion from './ui/Guion'
 import Chat from './ui/Chat'
-import Recorrido from './ui/Recorrido'
+import FlujoLineal from './ui/Linea'
 import PanelPestanas from './ui/PanelPestanas'
 import Ficha from './ui/Fichas'
 import Benchmark from './ui/Benchmark'
-import { BannerEscenario } from './ui/Superposiciones'
 import VistaReto from './ui/VistaReto'
 import VistaDatos from './ui/VistaDatos'
 import { useStore } from './store'
+import CuerpoImagen from './ui/CuerpoImagen'
+import Sidebar from './ui/Sidebar'
+import { Cabecera, DatoClave, MemoriaCard, QuePasa, RecorridoMini } from './ui/PanelesDemo'
+import './demo2.css'
+
+// Cuerpo ilustrado en capas por defecto; el cuerpo 3D anterior sigue disponible con ?3d
+const USAR_3D = new URLSearchParams(location.search).has('3d')
 
 // La base de datos se muestra aparte, en su propia pestaña del navegador: http://localhost:8000/#datos
 function useRuta() {
@@ -42,22 +48,33 @@ export default function App() {
 
   return (
     <div className={`app ${inflamado ? 'inflamado' : ''} ${durmiendo ? 'durmiendo' : ''} vista-${vista}`}>
-      <Escena />
-      <BarraSuperior />
+      {USAR_3D && <Escena />}
       {vista === 'organismo' ? (
+        <div className="demo2">
+          <Sidebar />
+          <div className="principal">
+            <Cabecera />
+            <div className="escenario-demo">
+              <main className="zona-cuerpo">
+                <div className="halo" />
+                {!USAR_3D && <CuerpoImagen />}
+                <DatoClave />
+                <Ficha />
+              </main>
+              <aside className="col-info">
+                <QuePasa />
+                <RecorridoMini />
+                <MemoriaCard />
+              </aside>
+            </div>
+          </div>
+        </div>
+      ) : (
         <>
-          <aside className="col col-izq">
-            <Guion />
-            <Chat />
-          </aside>
-          <aside className="col col-der">
-            <Recorrido />
-            <PanelPestanas />
-          </aside>
-          <BannerEscenario />
-          <Ficha />
+          <BarraSuperior />
+          <VistaReto />
         </>
-      ) : <VistaReto />}
+      )}
       <Benchmark />
     </div>
   )

@@ -52,6 +52,8 @@ function actualizarTraza(e, s, set) {
   const hecho = (id) => copia.hechos.find((h) => h.id === id)
   if (e.t === 'gota' && e.accion === 'dividir' && e.id === tr.id) {
     copia.hechos = e.hijos.map((h) => ({ id: h.id, texto: h.texto, pasos: {}, actual: null, fin: null }))
+  } else if (e.t === 'gota' && e.accion === 'mover' && e.id === tr.id) {
+    copia.actual = e.organo // el mensaje entero, antes de separarse
   } else if (e.t === 'gota' && e.accion === 'mover') {
     const h = hecho(e.id); if (!h) return
     h.actual = e.organo
