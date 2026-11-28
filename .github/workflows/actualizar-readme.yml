@@ -1,0 +1,55 @@
+name: Actualizar y Validar README
+
+on:
+  push:
+    branches:
+      - main
+      - master
+    paths-ignore:
+      - 'backend/data/**'
+  pull_request:
+    branches:
+      - main
+      - master
+
+permissions:
+  contents: write
+
+jobs:
+  readme-workflow:
+    name: Analizar código, actualizar README y correr tests
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout del repositorio
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Configurar Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+
+      - name: Fase 1 · Analizar estado del proyecto
+        run: node scripts/actualizar_readme.mjs --check
+
+      - name: Fase 2 · Actualizar README.md según cambios subidos
+        run: node scripts/actualizar_readme.mjs
+
+      - name: Fase 3 · Ejecutar tests de integridad del README
+        run: node scripts/test_readme.mjs
+
+      - name: Auto-commit si README.md tuvo cambios de contenido en un push
+        if: github.event_name == 'push'
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          if ! git diff --ignore-space-at-eol --quiet README.md; then
+            git add README.md
+            git commit -m "docs: actualizar README.md automáticamente tras cambios [skip ci]"
+            git pull --rebase origin "${GITHUB_REF_NAME}"
+            git push
+          else
+            echo "README.md ya estaba completamente al día."
+          fi

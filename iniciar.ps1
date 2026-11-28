@@ -7,6 +7,11 @@ $back = Join-Path $raiz 'backend'
 $front = Join-Path $raiz 'frontend'
 $py = Join-Path $back '.venv\Scripts\python.exe'
 
+if (Get-Command node -ErrorAction SilentlyContinue) {
+    node (Join-Path $raiz 'scripts\instalar_hooks.mjs') | Out-Null
+    node (Join-Path $raiz 'scripts\actualizar_readme.mjs') | Out-Null
+}
+
 if (-not (Test-Path $py)) {
     Write-Host 'Creando entorno de Python...' -ForegroundColor Cyan
     $base = "$env:LOCALAPPDATA\Programs\Python\Python312\python.exe"

@@ -1,0 +1,24 @@
+#!/bin/sh
+# Git pre-commit hook: analiza el proyecto, actualiza README.md y ejecuta los tests antes de confirmar el commit.
+set -e
+
+NODE_BIN="node"
+if ! command -v node >/dev/null 2>&1; then
+  if [ -x "/c/Program Files/nodejs/node.exe" ]; then
+    NODE_BIN="/c/Program Files/nodejs/node.exe"
+  else
+    echo "[pre-commit] Node.js no encontrado en PATH; omitiendo actualización automática de README."
+    exit 0
+  fi
+fi
+
+echo "[pre-commit] Analizando proyecto y sincronizando README.md..."
+"$NODE_BIN" scripts/actualizar_readme.mjs
+
+echo "[pre-commit] Ejecutando tests de integridad de README.md..."
+"$NODE_BIN" scripts/test_readme.mjs
+
+if ! git diff --quiet README.md; then
+  echo "[pre-commit] README.md fue actualizado automáticamente y añadido al commit."
+  git add README.md
+fi
