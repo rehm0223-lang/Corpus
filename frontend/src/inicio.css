@@ -49,6 +49,11 @@
   border: 1px solid rgba(255, 255, 255, 0.9); box-shadow: 0 30px 70px rgba(30, 64, 175, 0.22), 0 0 0 1px rgba(147, 197, 253, 0.3);
   animation: flotar-suave 7s ease-in-out infinite; }
 .in-marco img { display: block; width: 100%; border-radius: 20px; user-select: none; }
+.lab3d { width: 100%; aspect-ratio: 4 / 3; cursor: grab; }
+/* el modelo 3D va sin recuadro, directamente sobre el fondo de la página */
+.in-marco { padding: 0; background: none; border: 0; box-shadow: none; }
+.in-marco::before { display: none; }
+.lab3d:active { cursor: grabbing; }
 .in-marco::before { content: ''; position: absolute; inset: -40px; z-index: -1; border-radius: 50%;
   background: radial-gradient(circle, rgba(59, 130, 246, 0.25), transparent 65%); filter: blur(10px); }
 @keyframes flotar-suave { 50% { transform: translateY(-8px); } }

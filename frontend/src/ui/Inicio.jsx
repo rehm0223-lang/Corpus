@@ -1,6 +1,7 @@
 // Página de inicio: portada del proyecto con la vista del laboratorio (futuro modelo 3D).
 import { Activity, ArrowRight, Biohazard, Bot, Brain, Code, Database, History, Lightbulb, Play, Server, ShieldCheck, Sparkles } from 'lucide-react'
 import { useStore } from '../store'
+import Laboratorio3D from './Laboratorio3D'
 
 const FLUJO = [
   { id: 'boca', t: 'Boca', d: 'Origen' },
@@ -57,12 +58,12 @@ export default function Inicio() {
 
         <div className="in-visual">
           <div className="in-marco">
-            <img src="/inicio/laboratorio.webp" alt="Laboratorio de ORGANISMO: los órganos procesan los datos que llegan a la memoria" draggable={false} />
+            <Laboratorio3D />
             <span className="in-badge b1"><Database size={14} /> Memoria SQLite</span>
             <span className="in-badge b2"><ShieldCheck size={14} /> 7 órganos</span>
             <span className="in-badge b3"><History size={14} /> Reacción en cadena</span>
           </div>
-          <small className="in-pie">Vista del sistema · modelo 3D interactivo en preparación</small>
+          <small className="in-pie">Arrastra para girar el laboratorio</small>
         </div>
       </section>
 

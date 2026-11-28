@@ -125,7 +125,7 @@ frontend (React + Three.js / R3F)  ⇄  WebSocket /ws + REST /api  ⇄  backend 
                                                                       └─ benchmark.py   A / B / C
 ```
 
-Flujo de un dato: `boca → estómago → (cada hecho en paralelo) hígado → ganglios → riñones → corazón → cerebro`. Cada paso emite un evento que el 3D anima en tiempo real (16 rutas activas entre REST y WebSocket).
+Flujo de un dato: `boca → estómago → (cada hecho en paralelo) hígado → ganglios → riñones → corazón → cerebro`. Cada paso emite un evento que el 3D anima en tiempo real (17 rutas activas entre REST y WebSocket).
 
 El cuerpo, los órganos, las venas y el cerebro están **generados por código** (geometrías y shaders propios en Three.js): no se usa ningún modelo 3D externo.
 
